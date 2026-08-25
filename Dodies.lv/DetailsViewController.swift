@@ -213,17 +213,29 @@ class DetailsViewController: UIViewController, Storyboarded {
   }
   
   override func viewDidLayoutSubviews() {
+    updateReadableWidth()
     caluclateTextViewHeight()
   }
-  
+
   override func didRotate(from fromInterfaceOrientation: UIInterfaceOrientation) {
     caluclateTextViewHeight()
   }
-  
+
   fileprivate func caluclateTextViewHeight() {
-    let size: CGSize = desc.sizeThatFits(CGSize(width: desc.frame.size.width, height: CGFloat.greatestFiniteMagnitude))
+    let width = desc.textContainer.widthTracksTextView ? desc.frame.size.width : desc.textContainer.size.width
+    let size: CGSize = desc.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
     let insets: UIEdgeInsets = desc.textContainerInset
     descHeight.constant = size.height + insets.top + insets.bottom
+  }
+
+  private func updateReadableWidth() {
+    guard traitCollection.userInterfaceIdiom == .pad else { return }
+
+    let readableWidth = min(readableContentGuide.length(in: .horizontal), desc.bounds.width)
+    guard readableWidth > 0 else { return }
+
+    desc.textContainer.widthTracksTextView = false
+    desc.textContainer.size = CGSize(width: readableWidth, height: CGFloat.greatestFiniteMagnitude)
   }
   
   @objc func showGallery(_ sender: UITapGestureRecognizer) {
